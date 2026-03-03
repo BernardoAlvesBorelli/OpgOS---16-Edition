@@ -1,14 +1,20 @@
-# Variáveis
 ASM = nasm
-BOOT_DIR = boot
-BIN_DIR = .
-BOOT_SRC = $(BOOT_DIR)/bootloader.asm
-BOOT_BIN = $(BIN_DIR)/bootloader.bin
+BOOT_SRC = boot/bootloader.asm
+KERNEL_SRC = kernel/kernel.asm
+DRIVERS = drivers/video.asm drivers/keyboard.asm kernel/syscalls.asm libs/string.asm kernel/shell.asm
+IMG = OpgOS.bin
 
-all: $(BOOT_BIN)
+all: $(IMG)
 
-$(BOOT_BIN): $(BOOT_SRC)
-	$(ASM) -f bin $(BOOT_SRC) -o $(BOOT_BIN)
+$(IMG): bootloader.bin kernel.bin
+	cat bootloader.bin kernel.bin > $(IMG)
+	truncate -s 10240 $(IMG)
+
+bootloader.bin: $(BOOT_SRC) boot/print.asm
+	$(ASM) -f bin $(BOOT_SRC) -o bootloader.bin
+
+kernel.bin: $(KERNEL_SRC) $(DRIVERS)
+	$(ASM) -f bin -I./ $(KERNEL_SRC) -o kernel.bin
 
 clean:
-	rm -f $(BOOT_BIN)
+	rm -f *.bin $(IMG)
